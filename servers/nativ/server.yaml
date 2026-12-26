@@ -1,0 +1,26 @@
+name: nativ
+type: remote
+meta:
+  category: productivity
+  tags:
+    - translation
+    - localization
+    - i18n
+    - subtitles
+    - dubbing
+    - remote
+about:
+  title: Nativ
+  description: Translate and localize marketing copy, app strings, images, subtitles and video in your team's brand voice, using your own glossary, style guides and translation memory
+  icon: https://www.google.com/s2/favicons?domain=usenativ.com&sz=64
+remote:
+  transport_type: streamable-http
+  url: https://mcp.usenativ.com/mcp
+  headers:
+    X-API-Key: "${NATIV_API_KEY}"
+config:
+  description: Create an API key in the Nativ dashboard, under Settings, API Keys (https://dashboard.usenativ.com/settings?tab=api-keys)
+  secrets:
+    - name: nativ.api_key
+      env: NATIV_API_KEY
+      example: <YOUR_API_KEY>
