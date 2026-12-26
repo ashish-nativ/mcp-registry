@@ -1,0 +1,39 @@
+name: Retire the old registry entry
+
+# io.github.ashish-nativ/nativ was our first entry in the official MCP registry.
+# The current one is io.github.Nativ-Technologies/nativ.
+
+on:
+  push:
+    paths: [.github/workflows/retire-old-entry.yml]
+
+permissions:
+  id-token: write
+
+jobs:
+  retire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Install the official publisher
+        env:
+          PUBLISHER_SHA256: 09f1fa70ee146b640584274a1a6b2b8a0310b05d4321fa9224e6df6a016d67f4
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/modelcontextprotocol/registry/releases/download/v1.8.8/mcp-publisher_linux_amd64.tar.gz \
+            --output "$RUNNER_TEMP/publisher.tar.gz"
+          printf '%s  %s\n' "$PUBLISHER_SHA256" "$RUNNER_TEMP/publisher.tar.gz" | sha256sum --check --status
+          tar -xzf "$RUNNER_TEMP/publisher.tar.gz" -C "$RUNNER_TEMP" mcp-publisher
+
+      - name: Sign in as this account
+        run: '"$RUNNER_TEMP/mcp-publisher" login github-oidc --registry=https://registry.modelcontextprotocol.io'
+
+      - name: Point people to the current entry
+        run: |
+          "$RUNNER_TEMP/mcp-publisher" status --status deprecated \
+            --message "Moved to io.github.Nativ-Technologies/nativ" \
+            io.github.ashish-nativ/nativ 0.1.1
+
+      - name: Show the result
+        run: curl --fail --silent "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ashish-nativ/nativ"
